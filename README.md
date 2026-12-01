@@ -1,18 +1,155 @@
-# Salesforce DX Project: Next Steps
+# Salesforce Order Management
 
-Now that you’ve created a Salesforce DX project, what’s next? Here are some documentation resources to get you started.
+A Salesforce Order Management application built with Lightning Web Components (LWC) and Apex. The application allows users to manage order products, review order details, and confirm orders through an external HTTP integration.
 
-## How Do You Plan to Deploy Your Changes?
+## Features
 
-Do you want to deploy a set of changes, or create a self-contained application? Choose a [development model](https://developer.salesforce.com/tools/vscode/en/user-guide/development-models).
+### Order Management
+- Custom Order record page built with Lightning Web Components.
+- Displays available products from the Order's Price Book.
+- Shows product names and list prices.
+- Prevents duplicate product entries in the available products list.
+- Supports adding products to an order.
+- Automatically increases the quantity when a product is added more than once.
+- Displays order products with unit price, quantity, and total price.
+- Refreshes the product list after changes without requiring a page reload.
 
-## Configure Your Salesforce DX Project
+### Order Confirmation
+- Sends order information to an external system using an HTTP POST request.
+- Transmits order and product information as JSON.
+- Handles successful responses, HTTP errors, and callout exceptions.
+- Updates the Order status to `Activated` after successful confirmation.
+- Updates the related Order Items' `Activation_Status__c` field to `Activated`.
+- Prevents further product additions and repeated confirmation after activation.
 
-The `sfdx-project.json` file contains useful configuration information for your project. See [Salesforce DX Project Configuration](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_ws_config.htm) in the _Salesforce DX Developer Guide_ for details about this file.
+## Technology Stack
 
-## Read All About It
+- Salesforce Platform
+- Apex
+- Lightning Web Components (LWC)
+- JavaScript
+- HTML
+- Salesforce Lightning Data Service
+- Salesforce CLI
+- Jest / `@salesforce/sfdx-lwc-jest`
 
-- [Salesforce Extensions Documentation](https://developer.salesforce.com/tools/vscode/)
-- [Salesforce CLI Setup Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_intro.htm)
-- [Salesforce DX Developer Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_intro.htm)
-- [Salesforce CLI Command Reference](https://developer.salesforce.com/docs/atlas.en-us.sfdx_cli_reference.meta/sfdx_cli_reference/cli_reference.htm)
+## Project Structure
+
+```text
+force-app/
+└── main/
+    └── default/
+        ├── classes/
+        │   ├── OrderProductController.cls
+        │   ├── OrderProductControllerTest.cls
+        │   ├── OrderConfirmationService.cls
+        │   └── OrderConfirmationServiceTest.cls
+        ├── lwc/
+        │   ├── availableProducts/
+        │   ├── orderProducts/
+        │   └── orderManagement/
+        └── flexipages/
+```
+
+## Setup
+
+### Prerequisites
+
+- Salesforce Developer Edition org
+- Salesforce CLI
+- Node.js and npm
+
+### Install dependencies
+
+Clone the repository and navigate to the project directory:
+
+```bash
+git clone https://github.com/imreszabo2018/salesforce-order-management.git
+cd salesforce-order-management
+npm install
+```
+
+### Authenticate with Salesforce
+
+```bash
+sf org login web --alias SalesforceDev
+```
+
+### Deploy to Salesforce
+
+```bash
+sf project deploy start --source-dir force-app --target-org SalesforceDev
+```
+
+## External Integration
+
+The Order Confirmation service sends a JSON payload to an external endpoint using HTTP POST.
+
+The payload contains:
+
+- `accountNumber`
+- `orderNumber`
+- `type`
+- `status`
+- `orderProducts`
+  - `name`
+  - `code`
+  - `unitPrice`
+  - `quantity`
+
+The current implementation uses a RequestCatcher endpoint for integration testing. Replace it with the appropriate external service endpoint before using the application in production.
+
+## Testing
+
+### Apex Tests
+
+Run all local Apex tests with code coverage:
+
+```bash
+sf apex run test --test-level RunLocalTests --code-coverage --result-format human --target-org SalesforceDev
+```
+
+### Lightning Web Component Tests
+
+Run the LWC Jest tests with coverage:
+
+```bash
+npm run test:unit -- --coverage
+```
+
+## Test Results
+
+The current implementation achieves the following results:
+
+### Apex
+
+| Class | Code Coverage |
+|---|---:|
+| OrderProductController | 85% |
+| OrderConfirmationService | 89% |
+| Org-wide coverage | 81% |
+
+- 17 Apex tests passed.
+- 100% test pass rate.
+
+### Lightning Web Components
+
+| Component | Line Coverage |
+|---|---:|
+| availableProducts | 97.61% |
+| orderManagement | 100% |
+| orderProducts | 100% |
+| Overall | 98.82% |
+
+- 16 LWC tests passed.
+- 100% test pass rate.
+
+## Notes
+
+- The application uses the Salesforce Standard Price Book for the current implementation.
+- The `Activation_Status__c` custom field on Order Item tracks activation status.
+- The external integration endpoint is intended for testing and should be replaced before production deployment.
+
+## Author
+
+Developed as a Salesforce Order Management project demonstrating Apex development, Lightning Web Components, external API integration, and automated testing.

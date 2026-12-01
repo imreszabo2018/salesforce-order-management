@@ -8,6 +8,7 @@ const PAGE_SIZE = 50;
 
 export default class AvailableProducts extends LightningElement {
     @api recordId;
+    @api isActivated = false;
 
     products = [];
     searchTerm = '';

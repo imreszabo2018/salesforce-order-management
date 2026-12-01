@@ -70,6 +70,13 @@ private class OrderConfirmationServiceTest {
         }
     }
 
+    private class NetworkFailureMock implements HttpCalloutMock {
+
+        public HttpResponse respond(HttpRequest request) {
+            throw new CalloutException('Simulated network timeout');
+        }
+    }
+
     @IsTest
     static void testSuccessfulConfirmation() {
         Order orderRecord = [
@@ -94,6 +101,22 @@ private class OrderConfirmationServiceTest {
         ];
 
         System.assertEquals('Activated', updatedOrder.Status);
+
+        List<OrderItem> updatedItems = [
+                SELECT Activation_Status__c
+                FROM OrderItem
+                WHERE OrderId = :orderRecord.Id
+        ];
+
+        System.assert(!updatedItems.isEmpty(), 'Order should have at least one product.');
+
+        for (OrderItem item : updatedItems) {
+            System.assertEquals(
+                    'Activated',
+                    item.Activation_Status__c,
+                    'Order Product status should be Activated.'
+            );
+        }
     }
 
     @IsTest
@@ -156,5 +179,43 @@ private class OrderConfirmationServiceTest {
                 exceptionThrown,
                 'An already activated order should not be confirmed again.'
         );
+    }
+
+    @IsTest
+    static void testNetworkFailureDoesNotActivateOrder() {
+        Order orderRecord = [
+                SELECT Id, Status
+                FROM Order
+                LIMIT 1
+        ];
+
+        Test.setMock(
+                HttpCalloutMock.class,
+                new NetworkFailureMock()
+        );
+
+        Boolean exceptionThrown = false;
+
+        Test.startTest();
+        try {
+            OrderConfirmationService.sendConfirmation(orderRecord.Id);
+        } catch (AuraHandledException e) {
+            exceptionThrown = true;
+        }
+        Test.stopTest();
+
+        System.assertEquals(
+                true,
+                exceptionThrown,
+                'A network failure should be handled as an error.'
+        );
+
+        Order unchangedOrder = [
+                SELECT Status
+                FROM Order
+                WHERE Id = :orderRecord.Id
+        ];
+
+        System.assertEquals('Draft', unchangedOrder.Status);
     }
 }

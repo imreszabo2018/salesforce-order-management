@@ -21,7 +21,9 @@ export default class OrderManagement extends LightningElement {
     order;
 
     get isOrderActivated() {
-        return getFieldValue(this.order.data, STATUS_FIELD) === 'Activated';
+        return this.order?.data
+            ? getFieldValue(this.order.data, STATUS_FIELD) === 'Activated'
+            : false;
     }
 
     get isConfirmButtonDisabled() {
