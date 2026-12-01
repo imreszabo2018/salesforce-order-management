@@ -1,0 +1,73 @@
+
+<template>
+    <lightning-card title="Available Products" icon-name="standard:product">
+        <div class="slds-p-around_medium">
+
+            <lightning-input
+                    type="search"
+                    label="Search Products"
+                    placeholder="Enter product name..."
+                    value={searchTerm}
+                    onchange={handleSearch}>
+            </lightning-input>
+
+            <template if:true={hasProducts}>
+                <div class="slds-m-top_medium">
+                    <template for:each={products} for:item="product">
+                        <div
+                                key={product.pricebookEntryId}
+                                class="slds-grid slds-grid_vertical-align-center slds-p-vertical_small slds-border_bottom">
+
+                            <div class="slds-col slds-grow">
+                                <p class="slds-text-heading_small">
+                                    {product.productName}
+                                </p>
+                                <p class="slds-text-body_small slds-text-color_weak">
+                                    Code: {product.productCode}
+                                </p>
+                                <lightning-formatted-number
+                                        value={product.unitPrice}
+                                        format-style="currency">
+                                </lightning-formatted-number>
+                            </div>
+
+                            <div class="slds-col slds-no-flex">
+                                <lightning-button
+                                        label="Add"
+                                        variant="brand"
+                                        data-id={product.pricebookEntryId}
+                                        onclick={handleAddProduct}>
+                                </lightning-button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <template if:false={hasProducts}>
+                <template if:false={isLoading}>
+                    <p class="slds-text-color_weak slds-p-top_medium">
+                        No products found.
+                    </p>
+                </template>
+            </template>
+
+            <template if:true={isLoading}>
+                <lightning-spinner
+                        alternative-text="Loading products"
+                        size="medium">
+                </lightning-spinner>
+            </template>
+
+            <template if:true={showLoadMore}>
+                <div class="slds-align_absolute-center slds-m-top_medium">
+                    <lightning-button
+                            label="Load More"
+                            onclick={handleLoadMore}>
+                    </lightning-button>
+                </div>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

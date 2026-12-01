@@ -1,0 +1,16 @@
+<template>
+    <lightning-card title="Order Management" icon-name="standard:orders">
+        <div class="slds-p-around_medium">
+            <c-available-products
+                    record-id={recordId}
+                    onproductadded={handleProductAdded}>
+            </c-available-products>
+
+            <div class="slds-m-top_large">
+                <c-order-products
+                        record-id={recordId}>
+                </c-order-products>
+            </div>
+        </div>
+    </lightning-card>
+</template>
