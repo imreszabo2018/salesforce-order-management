@@ -14,3 +14,4 @@ node_modules/
 **/tsconfig*.json
 **/*.tsbuildinfo
 **/graphql.config.yml
+coverage/

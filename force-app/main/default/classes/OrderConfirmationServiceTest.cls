@@ -129,4 +129,32 @@ private class OrderConfirmationServiceTest {
 
         System.assertEquals('Draft', unchangedOrder.Status);
     }
+
+    @IsTest
+    static void testAlreadyActivatedOrderCannotBeConfirmedAgain() {
+        Order orderRecord = [
+                SELECT Id, Status
+                FROM Order
+                LIMIT 1
+        ];
+
+        orderRecord.Status = 'Activated';
+        update orderRecord;
+
+        Boolean exceptionThrown = false;
+
+        Test.startTest();
+        try {
+            OrderConfirmationService.sendConfirmation(orderRecord.Id);
+        } catch (AuraHandledException e) {
+            exceptionThrown = true;
+        }
+        Test.stopTest();
+
+        System.assertEquals(
+                true,
+                exceptionThrown,
+                'An already activated order should not be confirmed again.'
+        );
+    }
 }

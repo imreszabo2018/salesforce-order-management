@@ -13,6 +13,12 @@ public with sharing class OrderConfirmationService {
                 LIMIT 1
         ];
 
+        if (orderRecord.Status == 'Activated') {
+            throw new AuraHandledException(
+                    'This order has already been activated and cannot be confirmed again.'
+            );
+        }
+
         List<OrderItem> orderItems = [
                 SELECT Quantity, UnitPrice,
                         PricebookEntry.Product2.Name,

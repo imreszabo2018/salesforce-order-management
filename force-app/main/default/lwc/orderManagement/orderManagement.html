@@ -11,6 +11,22 @@
                         record-id={recordId}>
                 </c-order-products>
             </div>
+
+            <div class="slds-m-top_large">
+                <lightning-button
+                        label="Confirm Order"
+                        variant="brand"
+                        onclick={handleConfirmOrder}
+                        disabled={isConfirmButtonDisabled}>
+                </lightning-button>
+
+                <template if:true={isConfirming}>
+                    <lightning-spinner
+                            alternative-text="Sending confirmation..."
+                            size="small">
+                    </lightning-spinner>
+                </template>
+            </div>
         </div>
     </lightning-card>
 </template>
