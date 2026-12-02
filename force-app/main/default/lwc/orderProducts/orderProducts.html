@@ -1,0 +1,54 @@
+<template>
+    <lightning-card title="Order Products" icon-name="standard:orders">
+        <div class="slds-p-around_medium">
+
+            <template if:true={hasOrderItems}>
+                <div class="slds-scrollable_x">
+                    <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                        <thead>
+                        <tr>
+                            <th scope="col">Product</th>
+                            <th scope="col">Unit Price</th>
+                            <th scope="col">Quantity</th>
+                            <th scope="col">Total Price</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <template for:each={orderItems} for:item="item">
+                            <tr key={item.id}>
+                                <td>{item.productName}</td>
+                                <td>
+                                    <lightning-formatted-number
+                                            value={item.unitPrice}
+                                            format-style="currency">
+                                    </lightning-formatted-number>
+                                </td>
+                                <td>{item.quantity}</td>
+                                <td>
+                                    <lightning-formatted-number
+                                            value={item.totalPrice}
+                                            format-style="currency">
+                                    </lightning-formatted-number>
+                                </td>
+                            </tr>
+                        </template>
+                        </tbody>
+                    </table>
+                </div>
+            </template>
+
+            <template if:false={hasOrderItems}>
+                <p class="slds-text-color_weak">
+                    No products have been added to this Order yet.
+                </p>
+            </template>
+
+            <template if:true={error}>
+                <div class="slds-text-color_error slds-m-top_small">
+                    {errorMessage}
+                </div>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>
