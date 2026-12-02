@@ -153,3 +153,9 @@ The current implementation achieves the following results:
 ## Author
 
 Developed as a Salesforce Order Management project demonstrating Apex development, Lightning Web Components, external API integration, and automated testing.
+
+## Demo Video
+
+A video demonstration of the Salesforce Order Management solution, covering the main features and acceptance criteria, is available here:
+
+[Watch the Salesforce Order Management Demo](https://szi89.hu/docs/salesforceshowcase.m4v)
